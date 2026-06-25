@@ -433,6 +433,9 @@ func (s *startupCoordinator) startup(ctx context.Context, supported map[string][
 		"DRIVER_NAME":    driverName,
 		"DRIVER_VERSION": driverVersion,
 	}
+	if s.conn.session.cfg.ApplicationInfo != nil {
+		s.conn.session.cfg.ApplicationInfo.UpdateStartupOptions(m)
+	}
 
 	if s.conn.compressor != nil {
 		comp := supported["COMPRESSION"]
