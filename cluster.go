@@ -286,6 +286,41 @@ type ClusterConfig struct {
 
 	// internal config for testing
 	disableControlConn bool
+
+	// ApplicationInfo sets application identity metadata on native protocol STARTUP messages.
+	ApplicationInfo ApplicationInfo
+}
+
+// ApplicationInfo updates native protocol STARTUP options with application
+// identity metadata.
+type ApplicationInfo interface {
+	UpdateStartupOptions(map[string]string)
+}
+
+type StaticApplicationInfo struct {
+	applicationName    string
+	applicationVersion string
+	clientID           string
+}
+
+func NewStaticApplicationInfo(name, version, clientID string) *StaticApplicationInfo {
+	return &StaticApplicationInfo{
+		applicationName:    name,
+		applicationVersion: version,
+		clientID:           clientID,
+	}
+}
+
+func (i *StaticApplicationInfo) UpdateStartupOptions(opts map[string]string) {
+	if i.applicationName != "" {
+		opts["APPLICATION_NAME"] = i.applicationName
+	}
+	if i.applicationVersion != "" {
+		opts["APPLICATION_VERSION"] = i.applicationVersion
+	}
+	if i.clientID != "" {
+		opts["CLIENT_ID"] = i.clientID
+	}
 }
 
 type Dialer interface {
